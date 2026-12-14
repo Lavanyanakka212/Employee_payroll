@@ -1,0 +1,67 @@
+[
+ {
+  "id": "POL-01",
+  "title": "Salary components",
+  "text": "Gross monthly salary = Basic + HRA + DA + Transport allowance + Medical allowance + Other allowance, as defined in the employee's salary structure effective for that month."
+ },
+ {
+  "id": "POL-02",
+  "title": "HRA and DA",
+  "text": "House Rent Allowance (HRA) and Dearness Allowance (DA) are each a percentage of Basic pay, as set in the salary structure."
+ },
+ {
+  "id": "POL-03",
+  "title": "Working days",
+  "text": "Working days in a month are all Monday to Saturday dates. Sundays are weekly offs and are not counted."
+ },
+ {
+  "id": "POL-04",
+  "title": "Attendance marking",
+  "text": "Working days with no attendance entry are treated as Present. HR only records exceptions: Absent, Half Day, Paid Leave and Unpaid Leave. Because an unfinished register would therefore pay full salary, HR must mark each month's attendance as reviewed before any payroll for that month can be marked paid; any later attendance or leave change resets the review."
+ },
+ {
+  "id": "POL-05",
+  "title": "Loss of Pay (LOP)",
+  "text": "LOP days = Absent days + Unpaid Leave days + 0.5 for each Half Day + working days before the date of joining. LOP deduction = Gross / Working days x LOP days. Paid Leave does not cause LOP."
+ },
+ {
+  "id": "POL-06",
+  "title": "Paid leave entitlement",
+  "text": "Each employee has an annual paid leave entitlement (default 12 days) per calendar year. Approved leave beyond the remaining balance is converted to Unpaid Leave. Leave that crosses 31 December is split: each day uses the balance of its own calendar year."
+ },
+ {
+  "id": "POL-07",
+  "title": "Provident Fund (PF)",
+  "text": "Employee PF contribution = PF percentage x Basic pay (full monthly Basic, not prorated)."
+ },
+ {
+  "id": "POL-08",
+  "title": "Professional tax",
+  "text": "Professional tax is a fixed monthly amount defined in the salary structure."
+ },
+ {
+  "id": "POL-09",
+  "title": "Income tax estimate",
+  "text": "Estimated income tax (TDS) = tax percentage x (Gross - LOP deduction - PF). The percentage is set per employee in the salary structure."
+ },
+ {
+  "id": "POL-10",
+  "title": "Net pay",
+  "text": "Net pay = Gross - (PF + Professional tax + Income tax + LOP deduction)."
+ },
+ {
+  "id": "POL-11",
+  "title": "Payment status",
+  "text": "A payroll record is 'Generated' once calculated and becomes 'Paid' when HR records the payment with a real bank reference (demo deployments may record clearly labelled simulated payments). Paid payroll cannot be recalculated and re-running payroll leaves it unchanged."
+ },
+ {
+  "id": "POL-12",
+  "title": "Mid-month salary revisions",
+  "text": "If a salary revision takes effect during a month, each working day is paid at the structure in force on that day (proration by working days). Professional tax is the fixed amount of the structure in force at month end."
+ },
+ {
+  "id": "POL-13",
+  "title": "Zero or negative pay",
+  "text": "If an employee has no payable days in a month, no salary is payable and PF, professional tax and income tax are waived, so net pay is 0. Such records, and any record whose net pay would be negative, are flagged and need HR review before they can be closed; negative net pay can never be paid."
+ }
+]

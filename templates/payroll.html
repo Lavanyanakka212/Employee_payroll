@@ -1,0 +1,32 @@
+{% extends 'base.html' %}{% block title %}Payroll{% endblock %}
+{% block content %}<h1>Payroll</h1>
+<div class="card"><div class="inline">
+<form method="get" class="inline"><div><label>Month</label><input type="month" name="month" value="{{ month }}"></div><button class="btn sec">Show</button></form>
+<form method="post" action="{{ url_for('payroll_run', month=month) }}" onsubmit="return confirm('Calculate payroll for {{ month|monthname }}? Unpaid records will be recalculated; paid records are never changed.')">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn">⚙ Run / recalculate payroll</button></form></div></div>
+
+<div class="card"><h2>Step 1 · Attendance review</h2>
+{% if att_review %}<p><span class="badge Paid">Attendance reviewed</span> <span class="muted">by {{ att_review.username or 'HR' }} on {{ att_review.reviewed_at }}. Any later attendance or leave change resets this.</span></p>
+{% else %}<p>Unmarked working days count as <b>Present</b>, so an unfinished register produces full pay. Check the <a href="{{ url_for('attendance', month=month) }}">attendance register</a> and approved leave for every employee, then confirm. Payments stay blocked until you do.</p>
+{% if month_over %}<form method="post" action="{{ url_for('attendance_review', month=month) }}" onsubmit="return confirm('Confirm that attendance for {{ month|monthname }} is complete and correct for ALL employees?')">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn ok">✔ Attendance reviewed</button></form>
+{% else %}<p class="muted">{{ month|monthname }} has not ended yet, so it cannot be reviewed.</p>{% endif %}{% endif %}</div>
+
+<div class="card"><h2>Step 2 · Pay · {{ month|monthname }}</h2>
+{% if rows %}<form method="post" action="{{ url_for('payroll_pay_all', month=month) }}" class="inline" onsubmit="return confirm('Mark ALL payable records for this month as paid? Blocked records are skipped.')">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+{% if DEMO_MODE %}<label><input type="checkbox" name="simulate" value="1" checked style="width:auto"> Simulated payment (demo - no money moves)</label>{% endif %}
+<input name="batch_ref" placeholder="Bank batch / UTR reference" style="width:220px"> <button class="btn ok">✔ Mark all payable as paid</button></form>
+<div class="hint">An actual payment needs the real bank reference.{% if DEMO_MODE %} Demo mode is on: untick “Simulated” to record real references.{% endif %}</div>{% endif %}
+<table><thead><tr><th>Employee</th><th class="r">Payable / Working</th><th class="r">Gross</th><th class="r">Deductions</th><th class="r">Net pay</th><th>Status</th><th></th></tr></thead><tbody>
+{% for p in rows %}<tr><td>{{ p.emp_code }} {{ p.full_name }}{% if p.proration_note %}<div class="muted">{{ p.proration_note }}</div>{% endif %}</td><td class="r">{{ p.payable_days|num }} / {{ p.working_days }}</td><td class="r">{{ p.gross|inr }}</td><td class="r">{{ p.total_deductions|inr }}</td><td class="r"><b>{{ p.net_pay|inr }}</b></td>
+<td><span class="badge {{ p.status }}">{{ p.status }}</span>{% if p.paid_on %}<div class="muted">{{ p.paid_on }} · {{ p.payment_ref }}{% if p.payment_mode == 'Simulated' %} · <b>SIMULATED</b>{% endif %}</div>{% endif %}
+{% if p.review_flag and p.status != 'Paid' %}<div class="flash error" style="margin:6px 0 0">{{ p.review_reason }}{% if p.review_ack_at %}<br><b>Reviewed by HR.</b>{% endif %}</div>{% endif %}</td>
+<td><a class="btn sm sec" href="{{ url_for('payslip_view', pid=p.id) }}">Payslip</a>
+{% if p.status != 'Paid' %}
+{% if p.review_flag and not p.review_ack_at and p.net_pay >= 0 %}<form method="post" action="{{ url_for('payroll_ack_review', pid=p.id) }}" style="display:inline"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn sm sec">Confirm review</button></form>{% endif %}
+{% if blockers[p.id] %}<div class="muted" style="max-width:260px">Blocked: {{ blockers[p.id] }}</div>
+{% else %}<form method="post" action="{{ url_for('payroll_pay', pid=p.id) }}" style="display:inline"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+{% if p.net_pay > 0 %}{% if DEMO_MODE %}<label><input type="checkbox" name="simulate" value="1" style="width:auto"> Simulated</label> {% endif %}<input name="payment_ref" placeholder="Bank / UTR ref" style="width:130px"> {% endif %}<button class="btn sm ok">{{ 'Close (nil pay)' if p.net_pay == 0 else 'Mark paid' }}</button></form>{% endif %}{% endif %}</td></tr>
+{% else %}<tr><td colspan="7" class="muted">No payroll generated for this month yet.</td></tr>{% endfor %}</tbody>
+{% if rows %}<tfoot><tr><td colspan="2">Totals</td><td class="r">{{ totals.gross|inr }}</td><td class="r">{{ totals.ded|inr }}</td><td class="r">{{ totals.net|inr }}</td><td colspan="2"></td></tr></tfoot>{% endif %}</table></div>{% endblock %}

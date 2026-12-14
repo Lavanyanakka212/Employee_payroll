@@ -1,0 +1,20 @@
+{% extends 'base.html' %}{% block title %}Attendance{% endblock %}
+{% block content %}
+<h1>Attendance</h1>
+<div class="card"><form method="get" class="inline">
+<div><label>Employee</label><select name="employee_id">{% for e in emps %}<option value="{{ e.id }}" {{ 'selected' if emp and emp.id==e.id }}>{{ e.emp_code }} – {{ e.full_name }}</option>{% endfor %}</select></div>
+<div><label>Month</label><input type="month" name="month" value="{{ month }}"></div><button class="btn sec">Load</button></form>
+<div class="hint">Attendance review for this month: {% if reviewed %}<b>reviewed</b>{% else %}<b>not yet reviewed</b> (confirm it on the Payroll page){% endif %}.</div>
+<div class="hint">Only record <b>exceptions</b>. Working days (Mon–Sat) left blank are treated as <b>Present</b>. Sundays are weekly offs.</div></div>
+{% if emp %}
+<div class="card"><h2>{{ emp.full_name }} · {{ month|monthname }}</h2>
+{% if locked %}<div class="flash error">Payroll for this month is already paid, so this attendance is locked.</div>{% endif %}
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="employee_id" value="{{ emp.id }}"><input type="hidden" name="month" value="{{ month }}">
+<table><thead><tr><th>Date</th><th>Day</th><th>Status</th></tr></thead><tbody>
+{% for d in days %}<tr class="{{ 'off' if d.off }}"><td>{{ d.date.strftime('%d %b %Y') }}</td><td>{{ d.date.strftime('%A') }}{% if d.leave %} <span class="badge Approved">Approved leave</span>{% endif %}</td>
+<td>{% if d.off %}Weekly off{% else %}<select name="st_{{ d.date.isoformat() }}" style="width:180px" {{ 'disabled' if locked }}><option value="">Present (default)</option>
+{% for s in STATUSES if s != 'Present' %}<option {{ 'selected' if d.status==s }}>{{ s }}</option>{% endfor %}</select>{% endif %}</td></tr>{% endfor %}
+</tbody></table>
+<label style="margin-top:10px"><input type="checkbox" name="override_leave" value="1" style="width:auto"> Override approved leave (leave days are protected unless this is ticked)</label><br>
+{% if not locked %}<button class="btn">Save attendance</button>{% endif %}</form></div>
+{% endif %}{% endblock %}

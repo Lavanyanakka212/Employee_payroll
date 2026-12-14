@@ -1,0 +1,19 @@
+# Python
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+# Local data - never commit
+*.db
+*.sqlite
+*.sqlite3
+payslips/*
+!payslips/.gitkeep
+.env
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.secret_key

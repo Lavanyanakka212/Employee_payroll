@@ -1,0 +1,22 @@
+{% extends 'base.html' %}{% block title %}Employee{% endblock %}
+{% block content %}
+<h1>{{ 'New employee' if new else 'Edit ' ~ emp.full_name }}</h1>
+<div class="card"><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<div class="row">
+{% if new %}<div><label>Employee code (blank = auto)</label><input name="emp_code" value="{{ emp.emp_code or '' if emp else '' }}"></div>{% endif %}
+<div><label>Full name *</label><input name="full_name" required value="{{ emp.full_name or '' if emp else '' }}"></div>
+<div><label>Email</label><input type="email" name="email" value="{{ emp.email or '' if emp else '' }}"></div>
+<div><label>Phone</label><input name="phone" value="{{ emp.phone or '' if emp else '' }}"></div></div>
+<div class="row">
+<div><label>Department</label><input name="department" value="{{ emp.department or '' if emp else '' }}"></div>
+<div><label>Designation</label><input name="designation" value="{{ emp.designation or '' if emp else '' }}"></div>
+<div><label>Date of joining *</label><input type="date" name="date_of_joining" required value="{{ emp.date_of_joining or '' if emp else '' }}"></div>
+<div><label>Annual paid leave (days)</label><input type="number" name="annual_paid_leave" min="0" max="60" value="{{ emp.annual_paid_leave if emp and emp.annual_paid_leave is not none else 12 }}"></div></div>
+<div class="row">
+<div><label>PAN</label><input name="pan" maxlength="10" value="{{ emp.pan or '' if emp else '' }}"></div>
+<div><label>Bank name</label><input name="bank_name" value="{{ emp.bank_name or '' if emp else '' }}"></div>
+<div><label>Bank account</label><input name="bank_account" value="{{ emp.bank_account or '' if emp else '' }}"></div>
+{% if new %}<div><label>Initial password (min 8 chars; blank = generate a random one)</label><input name="password" type="password" autocomplete="new-password"></div>
+{% else %}<div><label>Status</label><select name="status"><option {{ 'selected' if emp.status=='Active' }}>Active</option><option {{ 'selected' if emp.status=='Inactive' }}>Inactive</option></select></div>{% endif %}</div>
+<button class="btn">Save</button> <a class="btn sec" href="{{ url_for('employees') }}">Cancel</a></form></div>
+{% endblock %}

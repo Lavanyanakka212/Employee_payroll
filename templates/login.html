@@ -1,0 +1,26 @@
+{% extends 'base.html' %}{% block title %}Login{% endblock %}
+{% block content %}
+<section class="login-page">
+  <div class="login-brand-panel">
+    <div class="brand"><span class="brand-mark">N</span><span>NexaWorks<small>PEOPLE &amp; PAYROLL</small></span></div>
+    <div>
+      <div class="login-kicker">DEMO COMPANY · PEOPLE OPERATIONS</div>
+      <h1>Payroll, made clear.</h1>
+      <p>A simple, secure place to manage your team, attendance, leave and monthly pay.</p>
+    </div>
+    <div class="login-note">NexaWorks is a sample company for this payroll demo.</div>
+  </div>
+  <div class="login-form-panel">
+    <div>
+      <h2>Welcome back</h2>
+      <p class="muted">Sign in to your NexaWorks account.</p>
+      <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="row"><div><label>Username</label><input name="username" autocomplete="username" autofocus required></div></div>
+        <div class="row"><div><label>Password</label><input type="password" name="password" autocomplete="current-password" required></div></div>
+        <button class="btn">Sign in</button>
+      </form>
+      <div class="hint">Demo data only. Credentials are set by whoever started this server (see README).</div>
+    </div>
+  </div>
+</section>
+{% endblock %}

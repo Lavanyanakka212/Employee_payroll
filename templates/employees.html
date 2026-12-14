@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block title %}Employees{% endblock %}
+{% block content %}
+<div class="inline" style="justify-content:space-between;margin-bottom:12px"><h1 style="margin:0">Employees</h1><a class="btn" href="{{ url_for('employee_form') }}">+ New employee</a></div>
+<div class="card"><table><thead><tr><th>Code</th><th>Name</th><th>Department</th><th>Designation</th><th>Joined</th><th class="r">Basic</th><th>Status</th><th></th></tr></thead><tbody>
+{% for e in rows %}<tr><td>{{ e.emp_code }}</td><td>{{ e.full_name }}</td><td>{{ e.department }}</td><td>{{ e.designation }}</td><td>{{ e.date_of_joining }}</td>
+<td class="r">{% if e.basic %}{{ e.basic|inr }}{% else %}<span class="badge Pending">no structure</span>{% endif %}</td>
+<td><span class="badge {{ e.status }}">{{ e.status }}</span></td><td><a class="btn sm sec" href="{{ url_for('employee_detail', eid=e.id) }}">Open</a></td></tr>
+{% else %}<tr><td colspan="8" class="muted">No employees yet.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

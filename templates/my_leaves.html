@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block title %}Leave{% endblock %}
+{% block content %}<h1>Leave</h1>
+<div class="card"><h2>Apply for leave <span class="muted">· paid balance: {{ left|num }} of {{ total }} days</span></h2>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><div class="row">
+<div><label>From</label><input type="date" name="start_date" required></div><div><label>To</label><input type="date" name="end_date" required></div>
+<div><label>Type</label><select name="leave_type"><option>Paid</option><option>Unpaid</option></select></div>
+<div><label>Reason</label><input name="reason" maxlength="300"></div></div><button class="btn">Submit request</button></form></div>
+<div class="card"><h2>My requests</h2><table><thead><tr><th>From</th><th>To</th><th class="r">Days</th><th>Type</th><th>Status</th></tr></thead><tbody>
+{% for l in rows %}<tr><td>{{ l.start_date }}</td><td>{{ l.end_date }}</td><td class="r">{{ l.days }}</td><td>{{ l.leave_type }}</td><td><span class="badge {{ l.status }}">{{ l.status }}</span></td></tr>
+{% else %}<tr><td colspan="5" class="muted">No requests yet.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}

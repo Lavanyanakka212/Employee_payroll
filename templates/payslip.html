@@ -1,0 +1,26 @@
+{% extends 'base.html' %}{% block title %}Payslip{% endblock %}
+{% block content %}
+<div class="inline noprint" style="justify-content:space-between;margin-bottom:12px"><h1 style="margin:0">Payslip · {{ p.month|monthname }}</h1>
+<div><a class="btn" href="{{ url_for('payslip_pdf', pid=p.id, dl=1) }}">⬇ Download PDF</a>
+<a class="btn sec" href="{{ url_for('payslip_view', pid=p.id, explain=1) }}#explain">💡 Explain my salary</a></div></div>
+<div class="card"><div class="grid g4">
+<div><span class="muted">Employee</span><br><b>{{ emp.full_name }}</b> ({{ emp.emp_code }})</div>
+<div><span class="muted">Department</span><br>{{ emp.department or '-' }}</div>
+<div><span class="muted">Working / Payable / LOP days</span><br>{{ p.working_days }} / {{ p.payable_days|num }} / {{ p.lop_days|num }}</div>
+<div><span class="muted">Status</span><br><span class="badge {{ p.status }}">{{ p.status }}</span> {% if p.paid_on %}<span class="muted">{{ p.paid_on }} · {{ p.payment_ref }}{% if p.payment_mode == 'Simulated' %} · <b>SIMULATED - no money moved</b>{% endif %}</span>{% endif %}</div></div></div>
+{% if p.proration_note %}<div class="flash ok">{{ p.proration_note }}.</div>{% endif %}
+<div class="grid g2"><div class="card"><h2>Earnings</h2><table>
+<tr><td>Basic</td><td class="r">{{ p.basic|inr }}</td></tr><tr><td>HRA</td><td class="r">{{ p.hra|inr }}</td></tr><tr><td>DA</td><td class="r">{{ p.da|inr }}</td></tr>
+<tr><td>Transport</td><td class="r">{{ p.transport|inr }}</td></tr><tr><td>Medical</td><td class="r">{{ p.medical|inr }}</td></tr><tr><td>Other</td><td class="r">{{ p.other_allowance|inr }}</td></tr>
+<tfoot><tr><td>Gross</td><td class="r">{{ p.gross|inr }}</td></tr></tfoot></table></div>
+<div class="card"><h2>Deductions</h2><table>
+<tr><td>Provident Fund</td><td class="r">{{ p.pf|inr }}</td></tr><tr><td>Professional tax</td><td class="r">{{ p.prof_tax|inr }}</td></tr>
+<tr><td>Income tax (TDS)</td><td class="r">{{ p.income_tax|inr }}</td></tr><tr><td>Loss of pay</td><td class="r">{{ p.lop_deduction|inr }}</td></tr>
+<tfoot><tr><td>Total deductions</td><td class="r">{{ p.total_deductions|inr }}</td></tr></tfoot></table></div></div>
+<div class="card" style="background:var(--navy);color:#fff"><h2 style="margin:0">Net pay: {{ p.net_pay|inr }}</h2></div>
+{% if explanation %}<div class="card" id="explain"><h2>💡 How your salary was calculated</h2>
+{% if explanation.note %}<div class="flash error">{{ explanation.note }}</div>{% endif %}
+{% if explanation.mode == 'ai' %}<div class="ai">{{ explanation.ai_text }}</div><p class="muted">AI-written from verified payroll figures and approved policies only. Numbers are validated against the payroll record.</p>
+{% else %}<ul>{% for l in explanation.lines %}<li>{{ l.text }} <span class="pol" title="{{ l.title }}">[{{ l.policy }}]</span></li>{% endfor %}</ul>
+<p class="muted">Explained from your verified payroll record using the company's approved policies{% if not ai_enabled %} (set ANTHROPIC_API_KEY for AI-written explanations){% endif %}.</p>{% endif %}</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% block title %}HR Dashboard{% endblock %}
+{% block content %}
+<h1>HR Dashboard <span class="muted">· {{ month|monthname }}</span></h1>
+<div class="grid g4">
+  <div class="stat"><span class="muted">Active employees</span><b>{{ stats.employees }}</b></div>
+  <div class="stat"><span class="muted">Pending leave requests</span><b>{{ stats.pending_leaves }}</b></div>
+  <div class="stat"><span class="muted">Payroll generated</span><b>{{ stats.generated }}</b></div>
+  <div class="stat"><span class="muted">Paid</span><b>{{ stats.paid }} / {{ stats.generated }}</b></div>
+  <div class="stat"><span class="muted">Net payout (month)</span><b>{{ stats.net_total|inr }}</b></div>
+</div>
+<div class="card" style="margin-top:18px"><h2>Monthly workflow</h2>
+<ol><li>Add employees and a <a href="{{ url_for('employees') }}">salary structure</a>.</li>
+<li>Record <a href="{{ url_for('attendance') }}">attendance exceptions</a> and approve <a href="{{ url_for('leaves_hr') }}">leave</a>.</li>
+<li>Run <a href="{{ url_for('payroll_list', month=month) }}">payroll</a> for the month, review, then mark as paid.</li></ol></div>
+{% endblock %}

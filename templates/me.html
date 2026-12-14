@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% block title %}My profile{% endblock %}
+{% block content %}<h1>Welcome, {{ emp.full_name }}</h1>
+<div class="grid g4">
+<div class="stat"><span class="muted">Paid leave balance</span><b>{{ leave_left|num }} days</b></div>
+<div class="stat"><span class="muted">Current basic</span><b>{{ (s.basic if s else 0)|inr }}</b></div>
+<div class="stat"><span class="muted">Latest net pay</span><b>{{ latest.net_pay|inr if latest else '—' }}</b>{% if latest %}<span class="muted">{{ latest.month|monthname }} · {{ latest.status }}</span>{% endif %}</div></div>
+<div class="card" style="margin-top:18px"><h2>Profile</h2><div class="grid g4">
+<div><span class="muted">Code</span><br>{{ emp.emp_code }}</div><div><span class="muted">Department</span><br>{{ emp.department or '-' }}</div>
+<div><span class="muted">Designation</span><br>{{ emp.designation or '-' }}</div><div><span class="muted">Joined</span><br>{{ emp.date_of_joining }}</div></div></div>
+{% if s %}<div class="card"><h2>Current salary structure</h2><table>
+<tr><td>Basic</td><td class="r">{{ s.basic|inr }}</td></tr><tr><td>HRA ({{ s.hra_pct|num }}% of basic)</td><td class="r">{{ (s.basic*s.hra_pct/100)|inr }}</td></tr>
+<tr><td>DA ({{ s.da_pct|num }}% of basic)</td><td class="r">{{ (s.basic*s.da_pct/100)|inr }}</td></tr><tr><td>Transport</td><td class="r">{{ s.transport|inr }}</td></tr>
+<tr><td>Medical</td><td class="r">{{ s.medical|inr }}</td></tr><tr><td>Other allowance</td><td class="r">{{ s.other_allowance|inr }}</td></tr>
+<tr><td>PF ({{ s.pf_pct|num }}% of basic)</td><td class="r">- {{ (s.basic*s.pf_pct/100)|inr }}</td></tr><tr><td>Professional tax</td><td class="r">- {{ s.prof_tax|inr }}</td></tr></table></div>{% endif %}{% endblock %}

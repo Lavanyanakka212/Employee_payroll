@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block title %}Leave requests{% endblock %}
+{% block content %}<h1>Leave requests</h1>
+<div class="card"><table><thead><tr><th>Employee</th><th>From</th><th>To</th><th class="r">Days</th><th>Type</th><th>Reason</th><th>Status</th><th></th></tr></thead><tbody>
+{% for l in rows %}<tr><td>{{ l.emp_code }} {{ l.full_name }}</td><td>{{ l.start_date }}</td><td>{{ l.end_date }}</td><td class="r">{{ l.days }}{% if l.status=='Approved' and l.leave_type=='Paid' %} <span class="muted">({{ l.paid_days }} paid)</span>{% endif %}</td><td>{{ l.leave_type }}</td><td>{{ l.reason or '' }}</td><td><span class="badge {{ l.status }}">{{ l.status }}</span></td>
+<td>{% if l.status=='Pending' %}<form method="post" class="inline" style="display:inline"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<button class="btn sm ok" formaction="{{ url_for('leave_decide', lid=l.id, action='approve') }}">Approve</button>
+<button class="btn sm danger" formaction="{{ url_for('leave_decide', lid=l.id, action='reject') }}">Reject</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="8" class="muted">No leave requests.</td></tr>{% endfor %}</tbody></table>
+<div class="hint">Approving writes the leave into attendance automatically. Paid leave beyond the employee's remaining annual balance is converted to unpaid (Loss of Pay).</div></div>{% endblock %}
